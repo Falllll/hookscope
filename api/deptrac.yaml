@@ -1,0 +1,53 @@
+deptrac:
+  paths:
+    - ./app
+  layers:
+    - name: Identity
+      collectors:
+        - type: directory
+          value: app/Modules/Identity/.*
+    - name: Bins
+      collectors:
+        - type: directory
+          value: app/Modules/Bins/.*
+    - name: CaptureContracts
+      collectors:
+        - type: directory
+          value: app/Modules/Capture/Contracts/.*
+    - name: Capture
+      collectors:
+        - type: bool
+          must:
+            - type: directory
+              value: app/Modules/Capture/.*
+          must_not:
+            - type: directory
+              value: app/Modules/Capture/Contracts/.*
+    - name: Replay
+      collectors:
+        - type: directory
+          value: app/Modules/Replay/.*
+    - name: Signatures
+      collectors:
+        - type: directory
+          value: app/Modules/Signatures/.*
+    - name: App
+      collectors:
+        - type: bool
+          must:
+            - type: directory
+              value: app/.*
+          must_not:
+            - type: directory
+              value: app/Modules/.*
+  ruleset:
+    # Shared app code (HTTP kernel, base providers) may wire modules together.
+    App: [Identity, Bins, CaptureContracts, Capture, Replay, Signatures]
+    Identity: ~
+    Bins: [Identity]
+    # Capture may look up bins; nothing outside Capture may use its internals.
+    Capture: [Bins, CaptureContracts]
+    CaptureContracts: ~
+    # Replay and Signatures read captured requests only through the Capture contract.
+    Replay: [CaptureContracts, Bins, Identity]
+    Signatures: [CaptureContracts, Bins]

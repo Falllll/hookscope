@@ -1,0 +1,9 @@
+# Editors and OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Local env files (each app keeps its own .env.example)
+.env
+.env.local
