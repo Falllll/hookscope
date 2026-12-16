@@ -4,13 +4,15 @@ A webhook inspector. Create a bin, point any webhook sender at its capture URL, 
 request arrive **live** in the browser. Inspect it, check its signature, change what the endpoint
 answers, and replay it to your own server through an SSRF guard.
 
-![HookScope architecture: capture and replay](assets/architecture.png)
+![HookScope live request viewer](assets/screenshot-viewer.png)
 
 ## Screenshots
 
-| Live request viewer | Bin settings and signature check | Guarded replay |
-|---|---|---|
-| ![Viewer](assets/screenshot-viewer.png) | ![Settings](assets/screenshot-settings.png) | ![Replay](assets/screenshot-replay.png) |
+| Bin settings and signature check | Guarded replay (cloud metadata address refused) |
+|---|---|
+| ![Settings](assets/screenshot-settings.png) | ![Replay](assets/screenshot-replay.png) |
+
+The requests in these screenshots are invented samples.
 
 ## Features
 
@@ -36,6 +38,8 @@ answers, and replay it to your own server through an SSRF guard.
 The API is a modular monolith with five modules (`Identity`, `Bins`, `Capture`, `Replay`, `Signatures`). Deptrac enforces their boundaries in CI.
 
 ## How it works
+
+![HookScope architecture: capture and replay](assets/architecture.png)
 
 ```mermaid
 flowchart LR
