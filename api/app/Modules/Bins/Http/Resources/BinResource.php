@@ -30,6 +30,16 @@ final class BinResource extends JsonResource
             'lastRequestAt' => $bin->last_request_at?->toIso8601ZuluString('microsecond'),
             'expiresAt' => $bin->expires_at->toIso8601ZuluString(),
             'createdAt' => $bin->created_at->toIso8601ZuluString(),
+            'response' => [
+                'status' => $bin->response_status,
+                'headers' => (object) $bin->response_headers,
+                'body' => $bin->response_body,
+            ],
+            'signature' => [
+                'scheme' => $bin->signature_scheme?->value,
+                // Write-only: only whether one is set, never the secret.
+                'secretSet' => $bin->hasSignatureSecret(),
+            ],
         ];
     }
 }

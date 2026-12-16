@@ -13,7 +13,7 @@
   --color-trace-strong: rgb(255 255 255 / 0.13);
   --color-ink: #e7eaed;            /* primary text */
   --color-ink-muted: #9aa3ab;      /* labels */
-  --color-ink-faint: #626b73;      /* metadata */
+  --color-ink-faint: #79828a;      /* metadata; >= 4.5:1 on every bench surface (WCAG AA) */
   --color-phosphor: #5ee6a8;       /* the only accent: live / new */
   --color-amber: #f2b45a;          /* warnings, 4xx-ish states */
   --color-fault: #f2706a;          /* errors */

@@ -47,7 +47,15 @@ function downloadBase64(content: string, filename: string) {
  * Everything shown here is attacker-controlled. It is only ever rendered as
  * React text children (escaped), never through dangerouslySetInnerHTML.
  */
-export function RequestDetail({ detail }: { detail: Detail }) {
+export function RequestDetail({
+  detail,
+  tools,
+  replay,
+}: {
+  detail: Detail;
+  tools?: React.ReactNode;
+  replay?: React.ReactNode;
+}) {
   const view = useMemo(() => describeBody(detail.body, detail.contentType), [detail]);
   const [mode, setMode] = useState<"pretty" | "raw">("pretty");
   const canPretty = view.kind === "json" || view.kind === "form";
@@ -72,7 +80,10 @@ export function RequestDetail({ detail }: { detail: Detail }) {
           <span>{formatBytes(detail.bodySize)}</span>
           {detail.contentType && <span>{detail.contentType}</span>}
         </p>
+        {tools && <div className="pt-2">{tools}</div>}
       </header>
+
+      {replay}
 
       <section className="flex flex-col gap-3" aria-label="Body">
         <div className="flex items-center justify-between gap-4">

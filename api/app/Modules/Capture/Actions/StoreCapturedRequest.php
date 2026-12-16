@@ -6,6 +6,7 @@ namespace App\Modules\Capture\Actions;
 
 use App\Modules\Bins\Models\Bin;
 use App\Modules\Capture\Models\CapturedRequest;
+use App\Modules\Capture\Support\RequestRetention;
 use App\Modules\Capture\Support\Utf8;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
@@ -42,7 +43,17 @@ final class StoreCapturedRequest
             $lockedBin->forceFill([
                 'request_count' => $sequence,
                 'last_request_at' => $now,
-            ])->save();
+            ]);
+
+            // Saved bins live N days after their last request (anonymous bins keep their fixed 24 h).
+            if (! $lockedBin->isAnonymous()) {
+                $lockedBin->forceFill(['expires_at' => $now->addDays(config()->integer('hookscope.saved_ttl_days'))]);
+            }
+
+            $lockedBin->save();
+
+            // Keep at most N requests per bin, oldest first (DESIGN §4).
+            RequestRetention::trimAfter($lockedBin->id, $sequence);
 
             return $captured;
         });

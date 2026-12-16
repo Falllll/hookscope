@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
   api:
-    name: API (Pest, PHPStan, Pint, Deptrac)
+    name: API (Pest, PHPStan, Pint, Deptrac, audit)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -39,9 +39,10 @@ jobs:
       - run: composer analyse
       - run: composer deptrac
       - run: composer test
+      - run: composer audit
 
   web:
-    name: Web (typecheck, lint, test)
+    name: Web (typecheck, lint, test, build, audit)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -59,6 +60,8 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
+      - run: npm run build
+      - run: npm audit
 
   secrets:
     name: Secret scan (gitleaks)

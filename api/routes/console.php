@@ -2,9 +2,11 @@
 
 declare(strict_types=1);
 
-use Illuminate\Foundation\Inspiring;
-use Illuminate\Support\Facades\Artisan;
+use App\Modules\Bins\Jobs\PurgeExpiredBins;
+use App\Modules\Capture\Jobs\TrimBinRequests;
+use Illuminate\Support\Facades\Schedule;
 
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
+// Run with `php artisan schedule:work` locally (or `schedule:run` from cron each minute).
+// Both jobs are queued, so `queue:work` must be running too.
+Schedule::job(new PurgeExpiredBins)->hourly()->withoutOverlapping();
+Schedule::job(new TrimBinRequests)->hourly()->withoutOverlapping();

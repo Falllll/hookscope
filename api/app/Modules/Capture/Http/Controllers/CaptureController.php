@@ -6,6 +6,7 @@ namespace App\Modules\Capture\Http\Controllers;
 
 use App\Modules\Bins\Models\Bin;
 use App\Modules\Capture\Actions\StoreCapturedRequest;
+use App\Modules\Capture\Events\RequestCaptured;
 use Illuminate\Contracts\Config\Repository as Config;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -17,6 +18,16 @@ use Illuminate\Http\Response;
  */
 final readonly class CaptureController
 {
+    /**
+     * The capture URL shares the API's origin. A bin's custom body must never run as a
+     * page there (it could read the XSRF cookie and call the API as a signed-in visitor),
+     * so every capture response is sandboxed: no scripts, opaque origin, no MIME sniffing.
+     */
+    public const array SECURITY_HEADERS = [
+        'Content-Security-Policy' => "sandbox; default-src 'none'",
+        'X-Content-Type-Options' => 'nosniff',
+    ];
+
     public function __construct(
         private StoreCapturedRequest $storeCapturedRequest,
         private Config $config,
@@ -48,13 +59,19 @@ final readonly class CaptureController
             return $this->error(413, "Body larger than {$maxBytes} bytes.");
         }
 
-        $this->storeCapturedRequest->handle($bin, $request, $path ?? '', $rawBody);
+        $captured = $this->storeCapturedRequest->handle($bin, $request, $path ?? '', $rawBody);
 
-        return new Response($bin->response_body, $bin->response_status, $bin->response_headers);
+        // Queued broadcast (database queue): only a job row is written here, Reverb is never awaited.
+        event(new RequestCaptured($captured));
+
+        return new Response($bin->response_body, $bin->response_status, [
+            ...$bin->response_headers,
+            ...self::SECURITY_HEADERS,
+        ]);
     }
 
     private function error(int $status, string $message): JsonResponse
     {
-        return new JsonResponse(['error' => $message], $status);
+        return new JsonResponse(['error' => $message], $status, self::SECURITY_HEADERS);
     }
 }

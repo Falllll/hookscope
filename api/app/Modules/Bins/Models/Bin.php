@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Bins\Models;
 
+use App\Modules\Bins\Enums\SignatureScheme;
 use App\Modules\Identity\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -21,6 +22,8 @@ use Illuminate\Support\Carbon;
  * @property int $response_status
  * @property array<string, string> $response_headers
  * @property string $response_body
+ * @property SignatureScheme|null $signature_scheme
+ * @property string|null $signature_secret_encrypted
  * @property int $request_count
  * @property Carbon|null $last_request_at
  * @property Carbon $expires_at
@@ -43,6 +46,8 @@ final class Bin extends Model
         'response_status',
         'response_headers',
         'response_body',
+        'signature_scheme',
+        'signature_secret_encrypted',
         'expires_at',
     ];
 
@@ -81,6 +86,11 @@ final class Bin extends Model
         return hash_equals($this->viewer_secret_hash, self::hashViewerSecret($secret));
     }
 
+    public function hasSignatureSecret(): bool
+    {
+        return $this->signature_secret_encrypted !== null && $this->signature_secret_encrypted !== '';
+    }
+
     public static function hashViewerSecret(string $secret): string
     {
         return hash('sha256', $secret);
@@ -97,6 +107,7 @@ final class Bin extends Model
             'request_count' => 'integer',
             'last_request_at' => 'datetime',
             'expires_at' => 'datetime',
+            'signature_scheme' => SignatureScheme::class,
             'signature_secret_encrypted' => 'encrypted',
         ];
     }

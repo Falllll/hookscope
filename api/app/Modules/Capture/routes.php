@@ -22,4 +22,12 @@ Route::middleware(['api', 'throttle:viewer'])->prefix('api')->group(function ():
     Route::get('/bins/{bin}/requests/{capturedRequest}', [CapturedRequestController::class, 'show'])
         ->whereUuid(['bin', 'capturedRequest'])
         ->name('bins.requests.show');
+
+    Route::get('/bins/{bin}/requests/{capturedRequest}/curl', [CapturedRequestController::class, 'curl'])
+        ->whereUuid(['bin', 'capturedRequest'])
+        ->name('bins.requests.curl');
+
+    Route::delete('/bins/{bin}/requests', [CapturedRequestController::class, 'destroyAll'])
+        ->whereUuid('bin')
+        ->name('bins.requests.destroy-all');
 });
